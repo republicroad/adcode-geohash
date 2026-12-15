@@ -15,7 +15,8 @@
 | `data/adcode_geojson/` | 30 MB | DataV `_full.json` 下载缓存（511 个文件） |
 | `build_geohash.py` | — | 主构建脚本（PEP 723 内联 numpy+shapely 依赖） |
 | `tools/download_districts.py` | — | 边界下载脚本（增量缓存，重跑秒级） |
-| `tools/verify_sample.py` | — | 抽样对拍脚本（高德公开 regeo，Key 走环境变量） |
+| `tools/verify_geohash.py` | — | 产物校验脚本（计数 / JSON-SQLite 一致 / 开源数据几何抽样），与 h3geo 同构 |
+| `tools/verify_sample.py` | — | 抽样对拍脚本（默认 `selfcheck` 零 Key 射线法对拍开源多边形；可选高德 regeo） |
 
 `data/` 整体被 `.gitignore` 忽略。换机器必须先下载或复制源数据再重建。
 
@@ -93,13 +94,19 @@ geohash 每位 base32（32 字符），前缀长度与格子物理尺寸：
 ```bash
 uv run --with requests python tools/download_districts.py   # 边界下载（增量缓存，秒级重跑）
 uv run build_geohash.py                                     # 构建映射（读取 PEP 723 内联依赖）
-AMAP_KEY=<你的高德Web服务Key> uv run tools/verify_sample.py   # 抽样对拍（可选，无外部脚本依赖）
+uv run tools/verify_geohash.py                              # 产物校验：计数/一致性/几何抽样（零 Key）
+uv run tools/verify_sample.py                              # 抽样对拍：默认 selfcheck，零 Key 零外部
+AMAP_KEY=<你的高德Web服务Key> uv run tools/verify_sample.py --provider amap  # 可选：高德对拍
 ```
+
+验证逻辑与 `adcode-h3geo` 同步：`verify_geohash.py` 校验 quick_check、计数、JSON/SQLite 行级一致、孤儿/缺失 adcode，并对开源数据 `districts_raw.json` 做格心 in/out 几何抽样；`verify_sample.py` 的 `selfcheck` 用纯 Python 射线法（与构建侧 shapely 完全独立的实现）对拍源多边形，无需任何 Key 或外部服务。
 
 **质量锚点（2026-12-08 构建，已实测）**：
 - 全国县级单元 2,874 个 → 归属格子 **15,934,765** 个（含边界格 1,011）
 - 构建耗时：判定（numpy 向量化）4s+37s，编码写文件 ~15 分钟（磁盘写瓶颈）
-- **高德对拍历史结果：随机抽 10 格（含莱阳/德格/喜德等偏远县），adcode 与高德官方逆地理一致率 10/10**（2026-12-08 实测）；`tools/verify_sample.py` 使用高德公开 regeo，待用 AMAP_KEY 重跑
+- **产物校验（2026-12-15 实测）**：quick_check=ok；`cells=15,934,765 names=2,874 distinct=2,874 boundary=1,011 orphan=0 missing=0`；JSON/SQLite 行级与 boundary 数一致；几何抽样 boundary=0 500/500、boundary=1 200/200 全部通过
+- **selfcheck 对拍（2026-12-15 实测）**：固定样本 10 格，纯 Python 射线法与库内 adcode 一致率 10/10，零 Key 零外部
+- **高德对拍历史结果：随机抽 10 格（含莱阳/德格/喜德等偏远县），adcode 与高德官方逆地理一致率 10/10**（2026-12-08 实测）；`tools/verify_sample.py --provider amap` 待用 AMAP_KEY 重跑
 - 四点人工抽查：杭州西湖 / 新疆和田策勒县（(39.0,82.0) 假坐标点）/ 北京东城 / 上海黄浦 全对
 - 坐标系说明：DataV 边界与高德同为 GCJ-02；若接入 OSM（WGS-84）需加纠偏
 
