@@ -3,7 +3,7 @@
 > 全国「6 位 geohash 格子 → 区县 adcode」离线映射。坐标转 geohash 后纯查表判定省/市/区，
 > **零 API 调用、零外部依赖、可回刷全历史**；边界与坐标采用 GCJ-02，输出中国国标 adcode（GB/T 2260，6 位）——地理编码规模化的业界正解（相对于逐点调逆地理 API）。
 
-仓库定位：个人学习用途，代码与文档公开分享；数据来自公开数据源，仅供学习与验证。当前未附 LICENSE 文件，正式开源前需补充许可证。
+仓库定位：个人学习用途，代码与文档公开分享；数据来自公开数据源，仅供学习与验证。许可协议见 [§七](#七许可协议)。
 
 ## 一、文件清单
 
@@ -112,3 +112,7 @@ AMAP_KEY=<你的高德Web服务Key> uv run tools/verify_sample.py   # 抽样对�
 | [docs/data-sources.md](docs/data-sources.md) | 六家数据源对比与选型（台湾补齐/坐标系纠偏） |
 | [docs/build-principle.md](docs/build-principle.md) | 构建原理与计算步骤（以格定县/网格对齐/格心判定/5 点投票） |
 | [docs/adcode.md](docs/adcode.md) | adcode 命名规律与省市区映射（分段规则/特殊形态/层级聚合） |
+
+## 七、许可协议
+
+代码与文档采用 **MIT**，见 [LICENSE](LICENSE)。数据来自公开数据源，仅供个人学习与验证，不作为本仓库分发内容。
